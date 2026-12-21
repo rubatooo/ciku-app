@@ -1,0 +1,19 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build IPA
+        run: |
+          mkdir -p Payload/Ciku.app
+          xcrun -sdk iphoneos swiftc -target arm64-apple-ios15.0 -parse-as-library main.swift -o Payload/Ciku.app/Ciku -lsqlite3
+          cp words.txt Payload/Ciku.app/
+          cp Info.plist Payload/Ciku.app/
+          codesign -f -s - --entitlements entitlements.plist Payload/Ciku.app
+          zip -r Ciku.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ciku
+          path: Ciku.ipa
