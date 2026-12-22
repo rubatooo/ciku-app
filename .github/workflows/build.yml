@@ -8,9 +8,12 @@ jobs:
       - name: Build IPA
         run: |
           mkdir -p Payload/Ciku.app
-          xcrun -sdk iphoneos swiftc -target arm64-apple-ios15.0 -parse-as-library main.swift -o Payload/Ciku.app/Ciku -lsqlite3
-          cp words.txt Payload/Ciku.app/
+          unzip -o ciku-bundle.zip
+          xcrun -sdk iphoneos swiftc -target arm64-apple-ios15.0 -parse-as-library Sources/main.swift -o Payload/Ciku.app/Ciku -lsqlite3
+          cp Sources/cat-*.txt Payload/Ciku.app/
           cp Info.plist Payload/Ciku.app/
+          xcrun actool Assets.xcassets --compile Payload/Ciku.app --platform iphoneos --minimum-deployment-target 15.0 --app-icon AppIcon --output-partial-info-plist /tmp/partial.plist
+          /usr/libexec/PlistBuddy -c "Merge /tmp/partial.plist" Payload/Ciku.app/Info.plist
           codesign -f -s - --entitlements entitlements.plist Payload/Ciku.app
           zip -r Ciku.ipa Payload
       - uses: actions/upload-artifact@v4
